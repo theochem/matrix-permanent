@@ -52,6 +52,24 @@ def test_compute_permanent(fn, args):
 
 
 @pytest.mark.parametrize(
+    "args",
+    [
+        (np.array([[1, -2], [3, 4]]), -2),
+        (-np.arange(1, 4).reshape(1, 3), -6),
+        (-np.arange(1, 10).reshape(3, 3), -450),
+        (-np.arange(1, 10, dtype=np.int32).reshape(3, 3), -450),
+        (np.array([[-1, -2, -3, -4], [5, 6, 7, 8]]), -190),
+        (-np.arange(1, 16).reshape(3, 5), -18000),
+        (-np.arange(1, 16).reshape(3, 5).T, -18000),
+    ],
+)
+@pytest.mark.parametrize("fn", FNS)
+def test_negative_int_permanent(fn, args):
+    r"""Ensure that integer matrices with a negative permanent give the exact result."""
+    assert fn(args[0]) == args[1]
+
+
+@pytest.mark.parametrize(
     "arg",
     [
         np.ones((2, 65)),
