@@ -9,6 +9,24 @@
 
 namespace permanent {
 
+// Scalar type to divide a result by. Dividing a signed integer result by an unsigned
+// value would convert a negative result to unsigned first.
+
+template <typename R>
+struct _glynn_divisor_t
+{
+  typedef R type;
+};
+
+template <typename R>
+struct _glynn_divisor_t<std::complex<R>>
+{
+  typedef R type;
+};
+
+template <typename R>
+using glynn_divisor_t = _glynn_divisor_t<R>::type;
+
 template <typename T, typename I = void>
 result_t<T, I> glynn_square(const size_t m, const size_t, const T *ptr)
 {
@@ -62,7 +80,8 @@ result_t<T, I> glynn_square(const size_t m, const size_t, const T *ptr)
     pos = perm[0];
   }
 
-  return out / (static_cast<size_t>(1) << bound);
+  using D = glynn_divisor_t<result_t<T, I>>;
+  return out / static_cast<D>(static_cast<size_t>(1) << bound);
 }
 
 template <typename T, typename I = void>
@@ -128,7 +147,9 @@ result_t<T, I> glynn_rectangular(const size_t m, const size_t n, const T *ptr)
     pos = perm[0];
   }
 
-  return (out / (static_cast<size_t>(1) << bound)) / factorial<result_t<T, I>>(n - m);
+  using D = glynn_divisor_t<result_t<T, I>>;
+  return (out / static_cast<D>(static_cast<size_t>(1) << bound)) /
+         static_cast<D>(factorial<result_t<T, I>>(n - m));
 }
 
 template <typename T, typename I = void>
